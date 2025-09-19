@@ -1,0 +1,98 @@
+"""Build file for nats.c tests."""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+package(default_visibility = ["//test:__subpackages__"])
+
+# Test data files
+filegroup(
+    name = "test_certs",
+    srcs = glob(["certs/**"]),
+)
+
+filegroup(
+    name = "test_configs",
+    srcs = [
+        "permissions.conf",
+        "tls.conf",
+        "tls_default_port.conf",
+        "tls_noip.conf",
+        "tlsfirst.conf",
+        "tlsverify.conf",
+    ],
+)
+
+filegroup(
+    name = "test_lists",
+    srcs = [
+        "list_bench.txt",
+        "list_stan.txt",
+        "list_test.txt",
+    ],
+)
+
+# Main test suite executable
+cc_binary(
+    name = "testsuite",
+    srcs = [
+        "test.c",
+        "test.h",
+        "bench_sub_async.c",
+    ],
+    copts = [
+        "-std=c99",
+    ] + select({
+        "@platforms//os:windows": ["/w"],  # Disable warnings for test code on Windows
+        "//conditions:default": [],
+    }),
+    data = [
+        ":test_certs",
+        ":test_configs",
+        ":test_lists",
+    ],
+    deps = [
+        "//src:nats_static",
+    ],
+)
+
+# Individual test targets can be created from the test lists
+# This is a simplified example - in practice, you might want to parse
+# the list files and create individual test targets
+
+cc_library(
+    name = "test_lib",
+    srcs = [
+        "test.c",
+        "bench_sub_async.c",
+    ],
+    hdrs = [
+        "test.h",
+        "list.h",
+    ],
+    textual_hdrs = [
+        "list_test.txt",
+        "list_bench.txt", 
+        "list_stan.txt",
+    ],
+    copts = [
+        "-std=c99",
+    ],
+    deps = [
+        "//src:nats_static",
+        "@openssl//:ssl",
+        "@openssl//:crypto",
+    ],
+)
+
+cc_test(
+    name = "nats_test",
+    srcs = ["test.c"],
+    data = [
+        ":test_certs",
+        ":test_configs",
+        ":test_lists",
+    ],
+    deps = [
+        ":test_lib",
+    ],
+)

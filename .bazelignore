@@ -1,0 +1,27 @@
+# Documentation
+doc/
+*.md
+
+# CMake files (not needed for Bazel)
+CMakeLists.txt
+cmake/
+build/
+install_deps.sh
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*~
+
+# Git files
+.git/
+.gitignore
+
+# Coverage and CI
+.github/
+codecov.yml
+
+# Package config files not used by Bazel
+vcpkg.json
+*.pc.in

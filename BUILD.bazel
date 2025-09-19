@@ -1,0 +1,43 @@
+"""Build file for nats.c root directory."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+exports_files([
+    "LICENSE",
+    "README.md",
+])
+
+# Version header generation would typically be done with a genrule
+# For now, we'll use the existing version.h file
+
+# Main configuration settings
+config_setting(
+    name = "windows",
+    constraint_values = ["@platforms//os:windows"],
+)
+
+config_setting(
+    name = "macos",
+    constraint_values = ["@platforms//os:macos"],
+)
+
+config_setting(
+    name = "linux",
+    constraint_values = ["@platforms//os:linux"],
+)
+
+# Feature flags for optional components
+config_setting(
+    name = "with_tls",
+    define_values = {"nats_tls": "true"},
+)
+
+config_setting(
+    name = "with_streaming",
+    define_values = {"nats_streaming": "true"},
+)
+
+config_setting(
+    name = "with_sodium",
+    define_values = {"nats_sodium": "true"},
+)

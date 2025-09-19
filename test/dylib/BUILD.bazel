@@ -1,0 +1,9 @@
+"""Build file for dynamic library tests."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "nonats",
+    srcs = ["nonats.c"],
+    copts = ["-std=c99"],
+)

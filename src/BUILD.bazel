@@ -1,0 +1,188 @@
+"""Build file for nats.c library."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# Platform-specific source files
+UNIX_SRCS = glob(["unix/*.c"])
+WIN_SRCS = glob(["win/*.c"])
+
+# Core library sources (excluding platform-specific and optional components)
+CORE_SRCS = glob(
+    ["*.c"],
+    exclude = [
+        "stan/**",  # Streaming sources handled separately
+        "unix/**",
+        "win/**",
+    ],
+) + glob(["glib/*.c"])
+
+# Core headers
+CORE_HDRS = glob(["*.h"]) + glob(["glib/*.h"]) + glob(["include/*.h"])
+
+# Public headers to be installed
+PUBLIC_HDRS = [
+    "nats.h",
+    "status.h",
+    "version.h",
+    "adapters/libevent.h",
+    "adapters/libuv.h",
+]
+
+# Platform-specific defines
+COMMON_DEFINES = [
+    "_REENTRANT",
+    "NATS_HAS_TLS",  # Default to TLS support
+]
+
+LINUX_DEFINES = COMMON_DEFINES + [
+    "LINUX",
+    "_GNU_SOURCE",
+]
+
+DARWIN_DEFINES = COMMON_DEFINES + [
+    "DARWIN",
+]
+
+WINDOWS_DEFINES = COMMON_DEFINES + [
+    "_WIN32",
+]
+
+# Main NATS C library
+cc_library(
+    name = "nats",
+    srcs = CORE_SRCS + select({
+        "//:windows": WIN_SRCS,
+        "//conditions:default": UNIX_SRCS,
+    }),
+    hdrs = CORE_HDRS,
+    copts = [
+        "-std=c99",
+        "-fstrict-aliasing",
+        "-Wall",
+        "-W",
+        "-Wno-unused-parameter",
+        "-Wno-unused-function",
+        "-Wstrict-prototypes",
+        "-Wwrite-strings",
+    ] + select({
+        "//:windows": [
+            "/W4",
+            "/wd4100",
+            "/wd4200",
+            "/wd4130",
+            "/wd4127",
+        ],
+        "//conditions:default": ["-pthread"],
+    }),
+    defines = select({
+        "//:windows": WINDOWS_DEFINES,
+        "//:macos": DARWIN_DEFINES,
+        "//:linux": LINUX_DEFINES,
+        "//conditions:default": LINUX_DEFINES,
+    }) + select({
+        "//:with_tls": ["NATS_HAS_TLS", "NATS_FORCE_HOST_VERIFICATION"],
+        "//conditions:default": [],
+    }),
+    includes = [
+        ".",
+        "glib",
+        "include",
+    ] + select({
+        "//:windows": ["win"],
+        "//conditions:default": ["unix"],
+    }),
+    linkopts = select({
+        "//:windows": ["-lws2_32"],
+        "//:macos": [],
+        "//:linux": ["-lrt", "-lpthread"],
+        "//conditions:default": ["-lpthread"],
+    }),
+    deps = ["@openssl//:ssl", "@openssl//:crypto"],
+)
+
+# Static library variant
+cc_library(
+    name = "nats_static",
+    srcs = CORE_SRCS + select({
+        "//:windows": WIN_SRCS,
+        "//conditions:default": UNIX_SRCS,
+    }),
+    hdrs = CORE_HDRS,
+    copts = [
+        "-std=c99",
+        "-fstrict-aliasing",
+        "-Wall",
+        "-W",
+        "-Wno-unused-parameter",
+        "-Wno-unused-function",
+        "-Wstrict-prototypes",
+        "-Wwrite-strings",
+    ] + select({
+        "//:windows": [
+            "/W4",
+            "/wd4100",
+            "/wd4200",
+            "/wd4130",
+            "/wd4127",
+        ],
+        "//conditions:default": ["-pthread"],
+    }),
+    defines = select({
+        "//:windows": WINDOWS_DEFINES + ["NATS_STATIC"],
+        "//:macos": DARWIN_DEFINES + ["NATS_STATIC"],
+        "//:linux": LINUX_DEFINES + ["NATS_STATIC"],
+        "//conditions:default": LINUX_DEFINES + ["NATS_STATIC"],
+    }) + select({
+        "//:with_tls": ["NATS_HAS_TLS", "NATS_FORCE_HOST_VERIFICATION"],
+        "//conditions:default": [],
+    }),
+    includes = [
+        ".",
+        "glib",
+        "include",
+    ] + select({
+        "//:windows": ["win"],
+        "//conditions:default": ["unix"],
+    }),
+    linkstatic = True,
+    deps = ["@openssl//:ssl", "@openssl//:crypto"],
+)
+
+# Optional NATS Streaming support
+cc_library(
+    name = "stan",
+    srcs = glob(["stan/*.c"]),
+    hdrs = glob(["stan/*.h"]),
+    copts = [
+        "-std=c99",
+        "-Wall",
+    ],
+    defines = ["NATS_HAS_STREAMING"],
+    includes = ["stan"],
+    deps = [":nats"],
+)
+
+# Header-only libraries for adapters
+cc_library(
+    name = "libevent_adapter",
+    hdrs = ["adapters/libevent.h"],
+    includes = ["."],
+    deps = [":nats"],
+)
+
+cc_library(
+    name = "libuv_adapter",
+    hdrs = ["adapters/libuv.h"],
+    includes = ["."],
+    deps = [":nats"],
+)
+
+# Compatibility header (deprnats.h -> nats.h)
+cc_library(
+    name = "nats_compat",
+    hdrs = ["deprnats.h"],
+    includes = ["."],
+    deps = [":nats"],
+)

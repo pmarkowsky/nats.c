@@ -1,0 +1,55 @@
+"""Build file for getting started examples."""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Helper for getstarted examples
+def getstarted_example(name, srcs, **kwargs):
+    """Creates a getting started example binary."""
+    cc_binary(
+        name = name,
+        srcs = srcs,
+        copts = ["-std=c99"],
+        includes = [".."],  # For examples.h
+        deps = ["//src:nats"],
+        **kwargs
+    )
+
+getstarted_example(
+    name = "asyncsub",
+    srcs = ["asyncsub.c"],
+)
+
+getstarted_example(
+    name = "syncsub",
+    srcs = ["syncsub.c"],
+)
+
+getstarted_example(
+    name = "pubstr",
+    srcs = ["pubstr.c"],
+)
+
+getstarted_example(
+    name = "pubmsg",
+    srcs = ["pubmsg.c"],
+)
+
+getstarted_example(
+    name = "pubbytes",
+    srcs = ["pubbytes.c"],
+)
+
+getstarted_example(
+    name = "headers",
+    srcs = ["headers.c"],
+)
+
+getstarted_example(
+    name = "replier",
+    srcs = ["replier.c"],
+)
+
+getstarted_example(
+    name = "requestor",
+    srcs = ["requestor.c"],
+)

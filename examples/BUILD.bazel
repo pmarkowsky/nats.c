@@ -1,0 +1,153 @@
+"""Build file for nats.c examples."""
+
+load(":examples.bzl", "nats_example")
+
+package(default_visibility = ["//examples:__subpackages__"])
+
+# Core examples
+nats_example(
+    name = "nats-connect",
+    srcs = ["connect.c"],
+)
+
+# Events example - file doesn't exist, commented out
+# nats_example(
+#     name = "nats-events",
+#     srcs = ["events.c"],
+# )
+
+nats_example(
+    name = "nats-publisher",
+    srcs = ["publisher.c"],
+)
+
+# Pub async - file doesn't exist
+# nats_example(
+#     name = "nats-pub-async",
+#     srcs = ["pub-async.c"],
+# )
+
+nats_example(
+    name = "nats-queuegroup",
+    srcs = ["queuegroup.c"],
+)
+
+nats_example(
+    name = "nats-replier",
+    srcs = ["replier.c"],
+)
+
+nats_example(
+    name = "nats-requestor",
+    srcs = ["requestor.c"],
+)
+
+nats_example(
+    name = "nats-subscriber",
+    srcs = ["subscriber.c"],
+)
+
+# Sub async - file doesn't exist
+# nats_example(
+#     name = "nats-sub-async",
+#     srcs = ["sub-async.c"],
+# )
+
+# Cluster example
+nats_example(
+    name = "nats-cluster",
+    srcs = ["cluster.c"],
+)
+
+# Libevent adapter examples
+nats_example(
+    name = "nats-libevent-sub",
+    srcs = ["libevent-sub.c"],
+    deps = ["//src:nats_libevent"],
+)
+
+nats_example(
+    name = "nats-libevent-pub",
+    srcs = ["libevent-pub.c"],
+    deps = ["//src:nats_libevent"],
+)
+
+# Libuv adapter examples
+nats_example(
+    name = "nats-libuv-sub",
+    srcs = ["libuv-sub.c"],
+    deps = ["//src:nats_libuv"],
+)
+
+nats_example(
+    name = "nats-libuv-pub",
+    srcs = ["libuv-pub.c"],
+    deps = ["//src:nats_libuv"],
+)
+
+# JetStream examples
+nats_example(
+    name = "js-pub",
+    srcs = ["js-pub.c"],
+)
+
+# JetStream async pub - file doesn't exist
+# nats_example(
+#     name = "js-pub-async",
+#     srcs = ["js-pub-async.c"],
+# )
+
+nats_example(
+    name = "js-sub",
+    srcs = ["js-sub.c"],
+)
+
+# JetStream async sub - file doesn't exist
+# nats_example(
+#     name = "js-sub-async",
+#     srcs = ["js-sub-async.c"],
+# )
+
+# JetStream pull sub - file doesn't exist
+# nats_example(
+#     name = "js-pull-sub",
+#     srcs = ["js-pull-sub.c"],
+# )
+
+# JetStream pull sub async - file doesn't exist
+# nats_example(
+#     name = "js-pull-sub-async",
+#     srcs = ["js-pull-sub-async.c"],
+# )
+
+# JetStream ordered sub - file doesn't exist
+# nats_example(
+#     name = "js-ordered-sub",
+#     srcs = ["js-ordered-sub.c"],
+# )
+
+# Microservices examples
+nats_example(
+    name = "micro-arithmetics",
+    srcs = ["micro-arithmetics.c"],
+)
+
+nats_example(
+    name = "micro-hello",
+    srcs = ["micro-hello.c"],
+)
+
+nats_example(
+    name = "micro-func",
+    srcs = ["micro-func.c"],
+)
+
+nats_example(
+    name = "micro-sequence",
+    srcs = ["micro-sequence.c"],
+)
+
+nats_example(
+    name = "micro-stats",
+    srcs = ["micro-stats.c"],
+)

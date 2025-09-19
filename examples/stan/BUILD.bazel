@@ -1,0 +1,40 @@
+"""Build file for NATS Streaming examples."""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# NATS Streaming examples (only built when streaming is enabled)
+cc_binary(
+    name = "stan-pub",
+    srcs = ["pub.c"],
+    copts = ["-std=c99"],
+    defines = ["NATS_HAS_STREAMING"],
+    includes = [".."],  # For examples.h
+    deps = [
+        "//src:nats",
+        "//src:stan",
+    ],
+)
+
+cc_binary(
+    name = "stan-pub-async",
+    srcs = ["pub-async.c"],
+    copts = ["-std=c99"],
+    defines = ["NATS_HAS_STREAMING"],
+    includes = [".."],  # For examples.h
+    deps = [
+        "//src:nats",
+        "//src:stan",
+    ],
+)
+
+cc_binary(
+    name = "stan-sub",
+    srcs = ["sub.c"],
+    copts = ["-std=c99"],
+    defines = ["NATS_HAS_STREAMING"],
+    includes = [".."],  # For examples.h
+    deps = [
+        "//src:nats",
+        "//src:stan",
+    ],
+)

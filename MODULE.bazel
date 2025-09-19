@@ -1,0 +1,18 @@
+"""nats.c - A C client for the NATS messaging system."""
+
+module(
+    name = "nats_c",
+    version = "3.11.0-beta",
+    compatibility_level = 1,
+)
+
+# OpenSSL dependency
+bazel_dep(name = "openssl", version = "3.3.1.bcr.6")
+
+# Platform-specific dependencies
+bazel_dep(name = "platforms", version = "0.0.10")
+bazel_dep(name = "rules_cc", version = "0.0.9")
+
+# Optional: protobuf-c for NATS Streaming support
+# bazel_dep(name = "protobuf", version = "27.3")
+# bazel_dep(name = "rules_proto", version = "6.0.2")

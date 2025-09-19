@@ -1,0 +1,58 @@
+# Bazel configuration file for nats.c
+
+# Common build options
+build --cxxopt=-std=c++14
+build --host_cxxopt=-std=c++14
+
+# Platform-specific options
+build:linux --copt=-fPIC
+build:linux --linkopt=-lpthread
+build:linux --linkopt=-lrt
+
+build:macos --copt=-fPIC
+
+build:windows --copt=/DWIN32_LEAN_AND_MEAN
+build:windows --copt=/DNOMINMAX
+build:windows --host_copt=/DWIN32_LEAN_AND_MEAN
+build:windows --host_copt=/DNOMINMAX
+
+# Feature flags
+# Enable TLS by default (using BoringSSL)
+build --define=nats_tls=true
+
+# Disable streaming by default
+build --define=nats_streaming=false
+
+# Disable libsodium by default
+build --define=nats_sodium=false
+
+# Build configurations
+build:opt --compilation_mode=opt
+build:opt --copt=-O3
+build:opt --copt=-DNDEBUG
+
+build:dbg --compilation_mode=dbg
+build:dbg --copt=-g
+build:dbg --strip=never
+
+# Address sanitizer
+build:asan --copt=-fsanitize=address
+build:asan --linkopt=-fsanitize=address
+build:asan --copt=-fno-omit-frame-pointer
+build:asan --copt=-O1
+
+# Thread sanitizer
+build:tsan --copt=-fsanitize=thread
+build:tsan --linkopt=-fsanitize=thread
+build:tsan --copt=-fno-omit-frame-pointer
+build:tsan --copt=-O1
+
+# Memory sanitizer (Clang only)
+build:msan --copt=-fsanitize=memory
+build:msan --linkopt=-fsanitize=memory
+build:msan --copt=-fno-omit-frame-pointer
+build:msan --copt=-O1
+
+# Test options
+test --test_output=errors
+test --test_summary=detailed
