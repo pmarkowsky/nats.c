@@ -13,8 +13,7 @@ html/
 !doc/html/
 test/datastore_*/
 test/conf_*
-bazel-bin/
-bazel-out/
+bazel-*
 
 # Emacs
 *~
