@@ -34,24 +34,11 @@ filegroup(
 # Main test suite executable
 cc_binary(
     name = "testsuite",
-    srcs = [
-        "test.c",
-        "test.h",
-        "bench_sub_async.c",
-    ],
-    copts = [
-        "-std=c99",
-    ] + select({
-        "@platforms//os:windows": ["/w"],  # Disable warnings for test code on Windows
-        "//conditions:default": [],
-    }),
+    deps = [":test_lib"],
     data = [
         ":test_certs",
         ":test_configs",
         ":test_lists",
-    ],
-    deps = [
-        "//src:nats_static",
     ],
 )
 
@@ -95,4 +82,16 @@ cc_test(
     deps = [
         ":test_lib",
     ],
+)
+
+# Shell test that runs multiple unit tests
+sh_test(
+    name = "unit_tests",
+    srcs = ["run_all_tests.sh"],
+    data = [
+        ":testsuite",
+        ":test_certs",
+        ":test_configs", 
+    ],
+    size = "small",
 )
